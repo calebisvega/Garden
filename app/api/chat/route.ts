@@ -104,7 +104,13 @@ ${prefsSummary}`;
         }
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         controller.close();
+        // Success signal only — never log prompts, completions, or API keys.
+        console.info(`[garden-guide] gateway stream ok model=${model}`);
       } catch (error) {
+        console.error(
+          "[garden-guide] gateway stream failed",
+          error instanceof Error ? error.message : "unknown",
+        );
         controller.error(error);
         return;
       }
