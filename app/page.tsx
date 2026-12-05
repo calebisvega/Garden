@@ -412,6 +412,10 @@ export default function Home() {
               preferences
             </Link>
             <span className="text-neutral-400" aria-hidden>·</span>
+            <Link href="/guide" className="underline-offset-4 hover:underline">
+              guide
+            </Link>
+            <span className="text-neutral-400" aria-hidden>·</span>
             <button type="button" className="underline-offset-4 hover:underline">
               about us
             </button>

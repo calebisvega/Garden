@@ -30,10 +30,20 @@ app/
 │   └── usePreferences.ts   → Shared preferences hook (localStorage persistence)
 ├── preferences/
 │   └── page.tsx            → Preferences editor page (name, tickers, feeds, goals)
+├── guide/
+│   └── page.tsx            → Garden Guide (OpenUI generative chat)
 ├── api/
 │   ├── stocks/route.ts     → Yahoo Finance stock quotes via yahoo-finance2
 │   ├── feeds/route.ts      → RSS articles + news (GET defaults, POST custom feeds)
-│   └── growth/route.ts     → Plaid-ready placeholder for bank data
+│   ├── growth/route.ts     → Plaid-ready placeholder for bank data
+│   ├── chat/route.ts       → OpenUI Gateway chat for Garden Guide
+│   └── frontend-token/route.ts → Short-lived OpenUI Cloud storage token
+lib/
+├── openui.tsx              → OpenUI chat component library (browser)
+├── openui.spec.json        → Generated library spec for Gateway
+├── prompt-options.ts       → Garden Guide prompt options
+├── garden-guide.ts         → Guide instructions + allowed models
+└── openui-server.ts        → Gateway + OpenUIClient (server only)
 public/
 ├── fonts/                  → OPTI Century Expanded Two font files:
 │   ├── OPTI-Century-Expanded-Two.woff2.otf (primary)

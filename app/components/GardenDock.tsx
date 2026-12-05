@@ -125,6 +125,10 @@ export function GardenDock() {
               preferences
             </Link>
             <span className="garden-dock-divider shrink-0" aria-hidden />
+            <Link href="/guide" className="garden-dock-link shrink-0">
+              guide
+            </Link>
+            <span className="garden-dock-divider shrink-0" aria-hidden />
             <span className="garden-dock-label shrink-0">player</span>
             <span className="garden-dock-divider shrink-0" aria-hidden />
             <button
