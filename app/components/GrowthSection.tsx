@@ -11,7 +11,7 @@ type GrowthSectionProps = {
   sectionRef: (el: HTMLElement | null) => void;
   goals: GrowthGoal[];
   displayName: string;
-  videoSrc?: string;
+  stillSrc?: string;
 };
 
 function formatMoney(value: number) {
@@ -44,7 +44,7 @@ export function GrowthSection({
   sectionRef,
   goals,
   displayName,
-  videoSrc = "/garden/dew.mov",
+  stillSrc = "/garden/stills/growth-dew.jpg",
 }: GrowthSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [bankConnected, setBankConnected] = useState(false);
@@ -92,7 +92,7 @@ export function GrowthSection({
       className="snap-panel flex h-dvh min-h-dvh scroll-mt-0 p-3 md:p-5"
     >
       <div className="stream-card relative h-[min(88dvh,900px)] w-full overflow-hidden bg-[#1a3328]">
-        <GrowthStageBackground videoSrc={videoSrc} />
+        <GrowthStageBackground stillSrc={stillSrc} />
         <div className="absolute inset-0 bg-[#1a3328]/25" aria-hidden />
 
         <div className="absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-5 md:p-7">

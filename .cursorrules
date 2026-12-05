@@ -326,9 +326,12 @@ Do **not** treat older Manus/Vite hosts or other experiment repos as active Gard
 
 ## Future Ideas
 
+See also `FUTURE.md` for parked work (including OpenUI Garden Guide).
+
 - [x] User preferences panel (customize feeds, tickers, name)
 - [x] Mobile-optimized layout
 - [x] Connect Growth section to configurable goals
+- [ ] OpenUI Garden Guide (`/guide`) — parked until core dashboard is solid
 - [ ] Connect Growth section to real bank data (Plaid API)
 - [ ] Add weather widget
 - [ ] Add calendar integration
