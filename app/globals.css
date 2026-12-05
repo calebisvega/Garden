@@ -1,4 +1,5 @@
 @import "lenis/dist/lenis.css";
+@import "@openuidev/react-ui/styles/index.css";
 
 @tailwind base;
 @tailwind components;
