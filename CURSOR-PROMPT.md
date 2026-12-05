@@ -73,7 +73,7 @@ Let me know you've read the .cursorrules file and I'll tell you what I want to w
 
 ## How to Use This
 
-1. Open your `GARDEN-CURSOR` folder in Cursor
+1. Open your `Garden` repo folder in Cursor
 2. Open Cursor's AI chat (Cmd+L or the chat panel)
 3. Copy the text between the ``` markers above and paste it in
 4. Cursor will read your `.cursorrules` file and have full context
