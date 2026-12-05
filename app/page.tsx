@@ -18,33 +18,28 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePreferences } from "./hooks/usePreferences";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
-import { useIsNightTime } from "./hooks/useIsNightTime";
-import { ShrinkingGardenTitle } from "./components/ShrinkingGardenTitle";
+import { GardenStickyHeader } from "./components/GardenStickyHeader";
 import { GardenWordmark } from "./components/GardenWordmark";
 import { SeedsSection } from "./components/SeedsSection";
 import { GrowthSection } from "./components/GrowthSection";
 import { WindsSection } from "./components/WindsSection";
 import { StreamIndexNav } from "./components/StreamIndexNav";
-import { HeroGreeting } from "./components/HeroGreeting";
 import { OutroClosing } from "./components/OutroClosing";
 import { FeedPreviewColumn, FeedPreviewPane } from "./components/FeedPreviewColumn";
 import { GardenDock } from "./components/GardenDock";
 import { PageLaunchIntro } from "./components/PageLaunchIntro";
+import { SectionStill } from "./components/SectionStill";
+import { useFeedPreviewKeys } from "./hooks/useFeedPreviewKeys";
 
 type GardenIndex = "stream" | "seeds" | "winds" | "growth";
 
 /* ─── Image URLs (local public/garden/ assets) ─── */
 const IMG = {
-  heroForest: "/garden/hero-forest.png",
-  heroVideo: "/garden/grasses.mov",
-  streamVideo: "/garden/stream.mp4",
-  windsVideo: "/garden/clouds.mov",
-  growthVideo: "/garden/dew.mov",
-  outroVideo: "/garden/fjord.mov",
-  blurredForest: "/garden/MacBook_Pro_14__-_2-49c08472-1dc8-40dc-aa4b-09c571ae79a9.png",
-  barkTexture: "/garden/MacBook_Pro_14__-_6-871f5f91-c0fc-4402-8256-c71a2bfd9649.png",
-  windsTexture: "/garden/MacBook_Pro_14__-_8-197439cb-4ec7-4f53-acc3-2b3f40173f64.png",
-  waterfall: "/garden/MacBook_Pro_14__-_9-a92a895e-fe19-4c9c-99f3-b786c3dfd981.png",
+  heroStill: "/garden/stills/hero-grasses.jpg",
+  streamStill: "/garden/stills/stream.jpg",
+  windsStill: "/garden/stills/winds-clouds.jpg",
+  growthStill: "/garden/stills/growth-dew.jpg",
+  outroStill: "/garden/stills/outro-fjord.jpg",
 };
 
 /* ─── Types ─── */
@@ -201,9 +196,7 @@ function useGardenData(
 
 export default function Home() {
   const [activeIndex, setActiveIndex] = useState<GardenIndex>("stream");
-  const [flourishingHidden, setFlourishingHidden] = useState(false);
   const { scrollTo } = useSmoothScroll();
-  const isNight = useIsNightTime();
   const greeting = useMemo(() => formatGreeting(), []);
   const { preferences, loaded: prefsLoaded } = usePreferences();
 
@@ -232,17 +225,6 @@ export default function Home() {
 
   // Intersection observer to update active index as user scrolls
   useEffect(() => {
-    const psalmEl = document.getElementById("hero-psalm");
-    if (!psalmEl) return;
-
-    const psalmObserver = new IntersectionObserver(
-      ([entry]) => {
-        setFlourishingHidden(entry.isIntersecting && entry.intersectionRatio > 0.82);
-      },
-      { threshold: [0, 0.4, 0.65, 0.82, 0.95, 1] }
-    );
-    psalmObserver.observe(psalmEl);
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -261,7 +243,6 @@ export default function Home() {
     });
 
     return () => {
-      psalmObserver.disconnect();
       observer.disconnect();
     };
   }, []);
@@ -271,64 +252,24 @@ export default function Home() {
     scrollTo(`#${id}`);
   };
 
-  const handleNourishmentClick = () => {
-    scrollTo("#stream");
-  };
-
   return (
     <PageLaunchIntro>
     <main className="min-h-dvh overflow-x-hidden bg-[#ECECE8] text-neutral-900">
-      {/* Hero — solid cream header, grass video below */}
+      <GardenStickyHeader
+        dateLabel={greeting.dateLabel}
+        timeLabel={greeting.timeLabel}
+        activeIndex={activeIndex}
+        onIndexChange={handleIndexClick}
+      />
+
+      {/* Hero — shorter scripture panel with still background */}
       <section id="hero" className="snap-section bg-[#ECECE8] text-black">
         <div
-          className={`w-full transition-colors duration-500 ${
-            isNight ? "bg-garden-green text-garden-light" : ""
-          }`}
-        >
-          <div className="mx-auto w-full max-w-[1512px] px-5 md:px-14">
-            <HeroGreeting
-              period={greeting.period}
-              displayName={preferences.displayName}
-            />
-
-            <div className="pb-8 pt-5 md:pb-10 md:pt-6">
-              <ShrinkingGardenTitle
-                isNight={isNight}
-                dateLabel={greeting.dateLabel}
-                timeLabel={greeting.timeLabel}
-                activeIndex={activeIndex}
-                onIndexChange={handleIndexClick}
-                className="w-full text-center text-[clamp(5.25rem,20.5vw,300px)]"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div
           id="hero-psalm"
-          className="snap-panel relative left-1/2 h-[144dvh] min-h-[144dvh] w-[100vw] -translate-x-1/2 overflow-hidden leading-[0]"
+          className="snap-panel relative left-1/2 h-[62dvh] min-h-[22rem] w-[100vw] -translate-x-1/2 overflow-hidden leading-[0] sm:h-[58dvh]"
         >
-          <HeroVideo />
-          <div className="absolute inset-x-0 top-0 z-10 flex justify-center px-5 pt-6 md:px-14 md:pt-8">
-            <button
-              type="button"
-              onClick={handleNourishmentClick}
-              className={`inline-flex flex-col items-center transition-all duration-[1.4s] ease-out hover:translate-y-px ${
-                flourishingHidden
-                  ? "pointer-events-none translate-y-2 opacity-0"
-                  : "translate-y-0 opacity-100"
-              }`}
-            >
-              <span className="block text-[13px] font-semibold lowercase leading-tight text-garden-light md:text-[16px]">
-                flourishing awaits
-              </span>
-              <span
-                className="mt-[0.35em] block h-[1px] w-full bg-garden-light"
-                aria-hidden
-              />
-            </button>
-          </div>
-          <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-6 pt-5 sm:px-8 sm:pb-8 md:px-14">
+          <SectionStill src={IMG.heroStill} alt="" overlayClassName="bg-black/45" />
+          <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-6 pt-16 sm:px-8 sm:pb-8 md:px-14">
             <div className="mx-auto grid w-full max-w-[1400px] gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-x-10">
               <div className="font-sans text-[15px] leading-snug text-garden-light sm:text-[22px] md:text-[32px]">
                 <p>For as high as the heavens are above the earth,</p>
@@ -351,7 +292,10 @@ export default function Home() {
           className="snap-panel flex h-dvh min-h-dvh items-center scroll-mt-0 p-3 md:p-5"
         >
           <div className="stream-card relative h-[min(88dvh,900px)] w-full overflow-hidden bg-garden-green leading-[0]">
-            <StreamVideo />
+            <SectionStill
+              src={IMG.streamStill}
+              imageClassName="scale-[1.18] blur-[0.65px] brightness-[0.98] contrast-[1.02]"
+            />
             <StreamArticles
               articles={streamArticles}
               loading={articlesLoading}
@@ -375,21 +319,21 @@ export default function Home() {
           news={news}
           isLoading={newsLoading}
           hasError={newsError}
-          videoSrc={IMG.windsVideo}
+          stillSrc={IMG.windsStill}
         />
 
         <GrowthSection
           sectionRef={(el) => { sectionRefs.current.growth = el; }}
           goals={preferences.growthGoals}
           displayName={preferences.displayName}
-          videoSrc={IMG.growthVideo}
+          stillSrc={IMG.growthStill}
         />
       </section>
 
       {/* Outro */}
       <section id="outro" className="snap-section bg-[#ECECE8]">
-        <div className="relative min-h-[52vh] overflow-hidden sm:min-h-[58vh]">
-          <OutroVideo />
+        <div className="relative min-h-[42vh] overflow-hidden sm:min-h-[48vh]">
+          <SectionStill src={IMG.outroStill} overlayClassName="bg-black/35" />
           <div className="absolute inset-0 z-10 flex items-end bg-gradient-to-t from-black/55 via-black/20 to-transparent px-5 pb-8 pt-16 sm:px-8 sm:pb-10 md:px-14">
             <div className="max-w-xl space-y-3">
               <p className="font-sans text-[clamp(1.05rem,2.4vw,1.75rem)] leading-snug text-garden-light sm:text-[22px] md:text-[32px]">
@@ -429,118 +373,6 @@ export default function Home() {
 }
 
 /* ─── Sub-components ─── */
-
-function StreamVideo() {
-  return (
-    <div className="absolute inset-0 overflow-hidden" aria-hidden>
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-full w-full min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 scale-[1.18] object-cover object-center blur-[0.65px] brightness-[0.98] contrast-[1.02]"
-      >
-        <source src={IMG.streamVideo} type="video/mp4" />
-      </video>
-      <div className="absolute inset-0 bg-black/45" />
-      <div className="hero-video-noise absolute inset-0 opacity-[0.42] mix-blend-overlay" />
-      <div className="hero-video-noise hero-video-noise-alt absolute inset-0 opacity-[0.22] mix-blend-soft-light" />
-    </div>
-  );
-}
-
-/** Calm video loop helpers */
-const HERO_VIDEO_LOOP_START = 0;
-const HERO_VIDEO_PLAYBACK_RATE = 0.36;
-const OUTRO_VIDEO_LOOP_START = 0.2;
-const OUTRO_VIDEO_PLAYBACK_RATE = 0.42;
-const OUTRO_LOOP_END_OFFSET = 0.35;
-
-const heroVideoClassName =
-  "pointer-events-none absolute left-1/2 top-1/2 h-full w-full min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 scale-[1.12] object-cover object-center blur-[0.65px] brightness-[0.98] contrast-[1.02]";
-
-function prepareCalmVideo(
-  video: HTMLVideoElement,
-  {
-    playbackRate,
-    loopStart,
-    loopEndOffset = 0.15,
-  }: { playbackRate: number; loopStart: number; loopEndOffset?: number }
-) {
-  video.playbackRate = playbackRate;
-  video.currentTime = loopStart;
-
-  const onTimeUpdate = () => {
-    const loopEnd = Math.max(loopStart + 0.5, video.duration - loopEndOffset);
-    if (video.currentTime >= loopEnd) {
-      video.currentTime = loopStart;
-    }
-  };
-
-  video.addEventListener("timeupdate", onTimeUpdate);
-  return () => video.removeEventListener("timeupdate", onTimeUpdate);
-}
-
-function HeroVideo() {
-  const prepareVideo = (video: HTMLVideoElement) => {
-    prepareCalmVideo(video, {
-      playbackRate: HERO_VIDEO_PLAYBACK_RATE,
-      loopStart: HERO_VIDEO_LOOP_START,
-    });
-  };
-
-  return (
-    <div className="relative h-full w-full overflow-hidden bg-garden-green leading-none">
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-label="Slow grass landscape"
-        onLoadedMetadata={(e) => prepareVideo(e.currentTarget)}
-        className={heroVideoClassName}
-      >
-        <source src={IMG.heroVideo} type="video/quicktime" />
-        <source src={IMG.heroVideo} type="video/mp4" />
-      </video>
-      <div className="absolute inset-0 bg-black/45" aria-hidden />
-      <div className="hero-video-noise absolute inset-0 opacity-[0.42] mix-blend-overlay" aria-hidden />
-      <div className="hero-video-noise hero-video-noise-alt absolute inset-0 opacity-[0.22] mix-blend-soft-light" aria-hidden />
-    </div>
-  );
-}
-
-function OutroVideo() {
-  const prepareVideo = (video: HTMLVideoElement) => {
-    prepareCalmVideo(video, {
-      playbackRate: OUTRO_VIDEO_PLAYBACK_RATE,
-      loopStart: OUTRO_VIDEO_LOOP_START,
-      loopEndOffset: OUTRO_LOOP_END_OFFSET,
-    });
-  };
-
-  return (
-    <div className="absolute inset-0 overflow-hidden bg-garden-green">
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-label="Closing meditation"
-        onLoadedMetadata={(e) => prepareVideo(e.currentTarget)}
-        className={heroVideoClassName}
-      >
-        <source src={IMG.outroVideo} type="video/quicktime" />
-        <source src={IMG.outroVideo} type="video/mp4" />
-      </video>
-      <div className="absolute inset-0 bg-black/35" aria-hidden />
-      <div className="hero-video-noise absolute inset-0 opacity-[0.35] mix-blend-overlay" aria-hidden />
-    </div>
-  );
-}
 
 function stripEmojis(text: string) {
   return text
@@ -584,7 +416,7 @@ function StreamArticles({
   activeIndex: GardenIndex;
   onIndexChange: (value: GardenIndex) => void;
 }) {
-  const [preview, setPreview] = useState<string | null>(null);
+  const { preview, onPreviewEnter, onPreviewLeave } = useFeedPreviewKeys("stream", articles);
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col p-4 sm:p-5 md:p-7">
@@ -601,6 +433,9 @@ function StreamArticles({
       <StreamIndexNav index={activeIndex} onChange={onIndexChange} />
 
       <FeedPreviewPane preview={preview} />
+      <p className="sr-only">
+        Use left and right arrow keys while stream is in view to browse article previews.
+      </p>
 
       <div className="stream-articles-grid mt-auto grid w-full items-end gap-x-6 gap-y-4 md:gap-x-8">
         {articles.length > 0
@@ -612,8 +447,8 @@ function StreamArticles({
                 summary={article.summary}
                 url={article.url}
                 actionsOnHover
-                onPreviewEnter={setPreview}
-                onPreviewLeave={() => setPreview(null)}
+                onPreviewEnter={onPreviewEnter}
+                onPreviewLeave={onPreviewLeave}
               />
             ))
           : loading

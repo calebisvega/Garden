@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { FeedPreviewColumn, FeedPreviewPane } from "./FeedPreviewColumn";
+import { SectionStill } from "./SectionStill";
+import { useFeedPreviewKeys } from "@/app/hooks/useFeedPreviewKeys";
 
 type NewsHeadline = {
   id: string;
@@ -17,21 +18,18 @@ type WindsSectionProps = {
   news: NewsHeadline[];
   isLoading: boolean;
   hasError?: boolean;
-  videoSrc?: string;
+  stillSrc?: string;
 };
-
-const windsVideoClassName =
-  "pointer-events-none absolute left-1/2 top-1/2 h-full w-full min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 scale-[1.2] object-cover object-center";
 
 export function WindsSection({
   sectionRef,
   news,
   isLoading,
   hasError,
-  videoSrc = "/garden/clouds.mov",
+  stillSrc = "/garden/stills/winds-clouds.jpg",
 }: WindsSectionProps) {
-  const [preview, setPreview] = useState<string | null>(null);
   const items = news.slice(0, 6);
+  const { preview, onPreviewEnter, onPreviewLeave } = useFeedPreviewKeys("winds", items);
 
   return (
     <section
@@ -40,21 +38,7 @@ export function WindsSection({
       className="snap-panel flex h-dvh min-h-dvh scroll-mt-0 p-3 md:p-5"
     >
       <div className="stream-card relative h-[min(88dvh,900px)] w-full overflow-hidden bg-garden-green leading-[0]">
-        <div className="absolute inset-0 overflow-hidden" aria-hidden>
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className={windsVideoClassName}
-          >
-            <source src={videoSrc} type="video/quicktime" />
-            <source src={videoSrc} type="video/mp4" />
-          </video>
-          <div className="absolute inset-0 bg-black/42" />
-          <div className="hero-video-noise absolute inset-0 opacity-[0.35] mix-blend-overlay" />
-        </div>
+        <SectionStill src={stillSrc} overlayClassName="bg-black/42" imageClassName="scale-[1.2]" />
 
         <div className="absolute inset-0 z-10 flex flex-col p-4 sm:p-5 md:p-7">
           <p className="shrink-0 text-[17px] font-semibold lowercase tracking-wide text-garden-light sm:text-[19px]">
@@ -70,6 +54,9 @@ export function WindsSection({
           </p>
 
           <FeedPreviewPane preview={preview} />
+          <p className="sr-only">
+            Use left and right arrow keys while winds is in view to browse headline previews.
+          </p>
 
           <div className="relative mt-auto w-full overflow-hidden pt-4">
             <div className="winds-scroll -mx-1 flex items-end gap-6 overflow-x-auto px-1 pb-1 sm:gap-8 md:gap-10">
@@ -82,8 +69,8 @@ export function WindsSection({
                       meta={item.source}
                       summary={item.summary}
                       url={item.url}
-                      onPreviewEnter={setPreview}
-                      onPreviewLeave={() => setPreview(null)}
+                      onPreviewEnter={onPreviewEnter}
+                      onPreviewLeave={onPreviewLeave}
                     />
                   ))
                 : isLoading
@@ -98,10 +85,10 @@ export function WindsSection({
                       </div>
                     ))
                   : (
-                    <p className="font-sans text-[13px] text-garden-light/60 sm:text-[14px]">
+                    <p className="text-[12px] text-garden-light/70 sm:text-[13px]">
                       {hasError
-                        ? "unable to load news. check your connection and refresh."
-                        : "no headlines available right now."}
+                        ? "Unable to load headlines. Check your connection and refresh."
+                        : "No headlines available right now."}
                     </p>
                   )}
             </div>
